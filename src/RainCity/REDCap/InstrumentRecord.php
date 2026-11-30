@@ -1,5 +1,7 @@
 <?php
-declare(strict_types = 1);
+
+declare(strict_types=1);
+
 namespace RainCity\REDCap;
 
 use IU\PHPCap\RedCapProject;
@@ -39,8 +41,7 @@ class InstrumentRecord extends Record
         private Instrument $instrument,
         LoggerInterface $logger,
         string|int|null $recordId = null
-        )
-    {
+    ) {
         $this->instrument = $instrument;
 
         if ($instrument->hasNextInstrument()) {
@@ -95,8 +96,7 @@ class InstrumentRecord extends Record
             $this->validateEvent($event, $this->status);
 
             $surveyStatus = $this->status[$event];
-        }
-        else {
+        } else {
             $surveyStatus = $this->status;
         }
 
@@ -124,8 +124,7 @@ class InstrumentRecord extends Record
             $this->validateEvent($event, $this->status);
 
             $canEdit = $this->status[$event]->canEdit();
-        }
-        else {
+        } else {
             $canEdit = $this->status->canEdit();
         }
 
@@ -160,8 +159,7 @@ class InstrumentRecord extends Record
             $this->validateEvent($event, $this->status);
 
             $notStarted = $this->status[$event]->notStarted();
-        }
-        else {
+        } else {
             $notStarted = $this->status->notStarted();
         }
 
@@ -200,8 +198,7 @@ class InstrumentRecord extends Record
             $this->validateEvent($event, $this->status);
 
             $isComplete = $this->status[$event]->isComplete();
-        }
-        else {
+        } else {
             $isComplete = $this->status->isComplete();
         }
 
@@ -265,8 +262,7 @@ class InstrumentRecord extends Record
             // would result in this survey thinking it is missing a required
             // field.
             $fieldCnt = new CompletedFieldCount($this->isComplete(false, $event) ? 1 : 0, 1);
-        }
-        else {
+        } else {
             $fieldCnt = $this->initRequiredFieldCounts($event);
         }
 
@@ -309,15 +305,13 @@ class InstrumentRecord extends Record
 
         if (empty($reqFieldNames) || !$this->isLoaded()) {
             $fieldCount = new CompletedFieldCount();
-        }
-        else {
+        } else {
             // Fetch the answers for the "required" fields in the specified survey
-//            $this->logger->debug("Form ({formName}) required fields:", array ('formName' => $this->instrument->getName(), $this->instrument->getRequiredFieldNames()));
+            //            $this->logger->debug("Form ({formName}) required fields:", array ('formName' => $this->instrument->getName(), $this->instrument->getRequiredFieldNames()));
 
             if ($this->projectUsesEvents()) {
                 $rcd = $this->collapeCheckboxFields($reqFieldNames, $event);
-            }
-            else {
+            } else {
                 $rcd = $this->collapeCheckboxFields($reqFieldNames);
             }
 
@@ -329,8 +323,7 @@ class InstrumentRecord extends Record
                         if (!isset($firstIncompleteField)) {
                             $firstIncompleteField = $field;
                         }
-                    }
-                    else {
+                    } else {
                         $completeFieldCnt++;
                     }
                 }
@@ -364,7 +357,7 @@ class InstrumentRecord extends Record
         foreach ($this->instrument->getOptionalFields() as $fieldname => $field) {
             if ($field->hasBranching()) {
                 $branching = $field->getBranching();
-/*
+                /*
                 if ($this->matchesBranching($branching, $event)) {
                     $reqFieldNames[] = $fieldname;
                 }
@@ -415,14 +408,13 @@ class InstrumentRecord extends Record
      *
      * @see \RainCity\REDCap\Record::getFieldValue()
      */
-    public function getFieldValue(string $field, string $event = null): ?string
+    public function getFieldValue(string $field, ?string $event = null): ?string
     {
         $result = null;
 
-        if (in_array($field, $this->instrument->getAllFieldNames()) ) {
+        if (in_array($field, $this->instrument->getAllFieldNames())) {
             $result = parent::getFieldValue($field, $event);
-        }
-        else {
+        } else {
             if (isset($this->nextInstrumentRcd)) {
                 $result = $this->nextInstrumentRcd->getFieldValue($field, $event);
             }
@@ -439,12 +431,11 @@ class InstrumentRecord extends Record
      *
      * @see \RainCity\REDCap\Record::setFieldValue()
      */
-    public function setFieldValue(string $field, string $value, string $event = null): void
+    public function setFieldValue(string $field, string $value, ?string $event = null): void
     {
-        if (in_array($field, $this->instrument->getAllFieldNames()) ) {
+        if (in_array($field, $this->instrument->getAllFieldNames())) {
             parent::setFieldValue($field, $value, $event);
-        }
-        else {
+        } else {
             if (isset($this->nextInstrumentRcd)) {
                 $this->nextInstrumentRcd->setFieldValue($field, $value, $event);
             }
@@ -467,12 +458,12 @@ class InstrumentRecord extends Record
                 // from the next record, and merge them into our result.
                 array_walk(
                     $result,
-                    function(&$item, $key, $nxtRst) {
+                    function (&$item, $key, $nxtRst) {
                         // find the matching event and merge the data in
                         $nxtRcd = $this->findObjWithEvent($nxtRst, $item[Record::REDCAP_EVENT_NAME]);
                         if (isset($nxtRcd)) {
                             $item = array_merge($nxtRcd, $item);
-/*
+                            /*
                             foreach ($nxtRcd as $field => $value) {
                                 if (Record::REDCAP_EVENT_NAME != $field && $this->getRecordIdFieldName() != $field) {
                                     $item[$field] = $value;
@@ -483,8 +474,7 @@ class InstrumentRecord extends Record
                     },
                     $nextResult
                 );
-            }
-            else {
+            } else {
                 $result = array(array_merge($nextResult[0], $result[0]));
             }
         }
@@ -499,7 +489,7 @@ class InstrumentRecord extends Record
      * {@inheritDoc}
      * @see \RainCity\REDCap\Record::importValidatedRecord()
      */
-    protected function importValidatedRecord (array $rcd): void
+    protected function importValidatedRecord(array $rcd): void
     {
         parent::importValidatedRecord($rcd);
 
@@ -516,7 +506,7 @@ class InstrumentRecord extends Record
      * {@inheritDoc}
      * @see \RainCity\REDCap\Record::isLoadableField()
      */
-    protected function isLoadableField (string $field): bool
+    protected function isLoadableField(string $field): bool
     {
         $this->instrumentFieldSet ??= array_fill_keys($this->instrument->getAllFieldNames(), true);
 
@@ -529,8 +519,7 @@ class InstrumentRecord extends Record
             foreach ($this->getEvents() as $event) {
                 $this->status[$event] = new SurveyStatus($this, $event);
             }
-        }
-        else {
+        } else {
             $this->status = new SurveyStatus($this);
         }
     }
@@ -554,7 +543,7 @@ class InstrumentRecord extends Record
     {
         $result = null;
 
-        foreach($nxtRst as $rcd) {
+        foreach ($nxtRst as $rcd) {
             if (array_key_exists(Record::REDCAP_EVENT_NAME, $rcd) && $rcd[Record::REDCAP_EVENT_NAME] == $event) {
                 $result = $rcd;
                 break;
@@ -589,14 +578,13 @@ class InstrumentRecord extends Record
     {
         $dateTime = null;
 
-        $value = parent::getFieldValue($this->instrument->getName().'_timestamp', $event);
+        $value = parent::getFieldValue($this->instrument->getName() . '_timestamp', $event);
         // 2019-06-15 17:45:07
 
         // if the timestamp says not completed, try fetching a valid timestamp from the next survey
         if ('[not completed]' == $value && isset($this->nextInstrumentRcd)) {
             $dateTime = $this->nextInstrumentRcd->getTimestamp($event);
-        }
-        else {
+        } else {
             if (isset($value) && '' !== $value) {
                 $dateTime = \DateTime::createFromFormat(static::REDCAP_TIMESTAMP_FORMAT, $value);
                 if (false === $dateTime) {

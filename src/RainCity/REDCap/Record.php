@@ -1,5 +1,7 @@
 <?php
-declare(strict_types = 1);
+
+declare(strict_types=1);
+
 namespace RainCity\REDCap;
 
 use IU\PHPCap\RedCapProject;
@@ -92,8 +94,7 @@ class Record
         string|int|null $recordId = null,
         array $instruments = array(),
         array $events = array()
-        )
-    {
+    ) {
         $this->recordIdField = $project->getRecordIdFieldName();
 
         $projInfo = $project->exportProjectInfo();
@@ -101,7 +102,7 @@ class Record
 
         $exportFieldNames = $project->exportFieldNames();
         if (is_array($exportFieldNames)) {
-            foreach($exportFieldNames as $entry) {
+            foreach ($exportFieldNames as $entry) {
                 $this->validFields[] = $entry['export_field_name'];
             }
         }
@@ -111,9 +112,9 @@ class Record
         // Add the timestamp field for each instrument, which isn't returned by exportFieldNames
         $exportInstruments = $project->exportInstruments();
         if (is_array($exportInstruments)) {
-            foreach(array_keys($exportInstruments) as $name) {
+            foreach (array_keys($exportInstruments) as $name) {
                 $this->validInstruments[] = $name;
-                $this->validFields[] = $name.'_timestamp';
+                $this->validFields[] = $name . '_timestamp';
             }
         }
 
@@ -145,7 +146,7 @@ class Record
      * @return bool Returns true if the record was found in REDCap, otherwise
      *      returns false.
      */
-    public function loadRecordById (string|int $recordId): bool
+    public function loadRecordById(string|int $recordId): bool
     {
         $result = false;
 
@@ -176,7 +177,7 @@ class Record
             'raw',      // rawOrLabelHeaders
             false,      // exportCheckboxLabel
             true        // exportSurveyFields   - Always include survey fields
-            );
+        );
         if (!empty($rcd)) {
             $this->loadRecord($rcd);
             $result = true;
@@ -215,7 +216,7 @@ class Record
      *
      * @return bool Returns true if the record was loaded, otherwise returns false.
      */
-    public function loadRecord (array $rcd): bool
+    public function loadRecord(array $rcd): bool
     {
         if (empty($rcd) || !$this->validateRecord($rcd)) {
             return false;
@@ -237,7 +238,7 @@ class Record
      *
      * @throws \InvalidArgumentException Thrown if there is an issue loading the record.
      */
-    protected function importValidatedRecord (array $rcd): void
+    protected function importValidatedRecord(array $rcd): void
     {
         if (!$this->usesEvents) {
             $this->privLoadRecord($rcd[array_key_first($rcd)]);
@@ -248,7 +249,7 @@ class Record
             $event = (string)$eventRcd[self::REDCAP_EVENT_NAME];
 
             if (!isset($this->validEventSet[$event])) {
-                throw new \InvalidArgumentException ('Record references an event that is not valid');
+                throw new \InvalidArgumentException('Record references an event that is not valid');
             }
 
             $this->privLoadRecord($eventRcd, $event);
@@ -261,7 +262,7 @@ class Record
      * The field is already known to be valid for the project and is neither
      * the record id nor the event name.
      */
-    protected function isLoadableField (string $field): bool
+    protected function isLoadableField(string $field): bool
     {
         return true;
     }
@@ -284,7 +285,7 @@ class Record
      *
      * @return bool Returns true if the record is valid, otherwise returns false.
      */
-    private function validateRecord (array $rcd): bool
+    private function validateRecord(array $rcd): bool
     {
         // If the record is empty, don't do anything.
         if (empty($rcd)) {
@@ -315,7 +316,7 @@ class Record
                 }
 
                 if (self::REDCAP_EVENT_NAME === $field && !(is_string($value) && isset($this->validEventSet[$value]))) {
-                    $this->logger->warning('Found invalid event in REDCap record: {event}', array ('event' => $value));
+                    $this->logger->warning('Found invalid event in REDCap record: {event}', array('event' => $value));
                     return false;
                 }
             }
@@ -329,8 +330,7 @@ class Record
 
             if ($rcdId === null) {
                 $rcdId = $entry[$this->recordIdField];
-            }
-            elseif ($entry[$this->recordIdField] !== $rcdId) {
+            } elseif ($entry[$this->recordIdField] !== $rcdId) {
                 $this->logger->warning('Found issue with REDCap record. More than one record present.');
                 return false;
             }
@@ -353,7 +353,7 @@ class Record
      * @param array<string, mixed> $rcd An associative array of strings to values.
      * @param string|null $event A valid event name or null
      */
-    private function privLoadRecord (array $rcd, ?string $event = null): void
+    private function privLoadRecord(array $rcd, ?string $event = null): void
     {
         if ($this->usesEvents) {
             if ($event === null || !isset($this->validEventSet[$event])) {
@@ -380,8 +380,7 @@ class Record
                     if ($value != $this->recordId) {
                         throw new \InvalidArgumentException("Attempt to load more than one record into Record instance");
                     }
-                }
-                else {
+                } else {
                     $this->recordId = strval($value);
                 }
                 continue;
@@ -411,8 +410,7 @@ class Record
         if ($this->usesEvents) {
             $this->fieldArray[$event] = array_replace($this->fieldArray[$event] ?? array(), $loaded);
             $this->dirtyFieldArray[$event] = array_replace($this->dirtyFieldArray[$event] ?? array(), $dirty);
-        }
-        else {
+        } else {
             $this->fieldArray = array_replace($this->fieldArray, $loaded);
             $this->dirtyFieldArray = array_replace($this->dirtyFieldArray, $dirty);
         }
@@ -427,7 +425,7 @@ class Record
      */
     public function getFields(): array
     {
-        return array_merge(array ($this->recordIdField), $this->redcapFields);
+        return array_merge(array($this->recordIdField), $this->redcapFields);
     }
 
     /**
@@ -566,7 +564,7 @@ class Record
     {
         $result = null;
 
-        if ($this->isValidField($field) && $this->isValidEvent($event) ) {
+        if ($this->isValidField($field) && $this->isValidEvent($event)) {
             $result = $this->fetchField($field, $event);
         }
 
@@ -598,8 +596,7 @@ class Record
                         $result = $value;
                     }
                 }
-            }
-            else {
+            } else {
                 $value = $this->fetchField($field, null);
                 if (isset($value) && '' !== $value) {
                     $result = $value;
@@ -631,14 +628,12 @@ class Record
             if (is_null($event)) {
                 if (empty($this->redcapEvents)) {
                     $event = $this->validEvents[0];
-                }
-                else {
+                } else {
                     $event = $this->redcapEvents[0];
                 }
             }
             $result = $this->fieldArray[$event][$field] ?? null;
-        }
-        else {
+        } else {
             $result = $this->fieldArray[$field] ?? null;
         }
 
@@ -659,9 +654,9 @@ class Record
      * @param string $value The value to be associated with the field.
      * @param string $event The event the field value is associated with. Defaults to null.
      */
-    public function setFieldValue(string $field, string $value, string $event = null): void
+    public function setFieldValue(string $field, string $value, ?string $event = null): void
     {
-        if ($this->isValidField($field) && $this->isValidEvent($event) ) {
+        if ($this->isValidField($field) && $this->isValidEvent($event)) {
             if (!in_array($field, $this->redcapFields)) {
                 $this->redcapFields[] = $field;
             }
@@ -696,15 +691,13 @@ class Record
             if (is_null($event)) {
                 if (empty($this->redcapEvents)) {
                     $event = $this->validEvents[0];
-                }
-                else {
+                } else {
                     $event = $this->redcapEvents[0];
                 }
             }
             $this->fieldArray[$event][$field] = $value;
             $this->dirtyFieldArray[$event][$field] = true;
-        }
-        else {
+        } else {
             $this->fieldArray[$field] = $value;
             $this->dirtyFieldArray[$field] = true;
         }
@@ -773,7 +766,7 @@ class Record
      *
      * @return array<string, mixed> An associative array representing the collapsed record.
      */
-    protected function collapeCheckboxFields(array $fieldsOfInterest, string $event = null): array
+    protected function collapeCheckboxFields(array $fieldsOfInterest, ?string $event = null): array
     {
         $collapsedRecord = array();
 
@@ -783,25 +776,22 @@ class Record
             if (is_null($event)) {
                 if (empty($this->redcapEvents)) {
                     $event = $this->validEvents[0];
-                }
-                else {
+                } else {
                     $event = $this->redcapEvents[0];
                 }
 
                 $fieldsToExamine = $this->fieldArray[$event] ?? array();
-            }
-            else {
+            } else {
                 $fieldsToExamine = $this->isValidEvent($event) && isset($this->fieldArray[$event]) ? $this->fieldArray[$event] : array();
             }
-        }
-        else {
+        } else {
             $fieldsToExamine = $this->fieldArray;
         }
 
         foreach ($fieldsToExamine as $fieldName => $value) {
             $matches = array();
             // is this a checkbox field?
-            if (preg_match ('/^(.*)___\d+$/', $fieldName, $matches)) {
+            if (preg_match('/^(.*)___\d+$/', $fieldName, $matches)) {
                 $fieldName = $matches[1];
 
                 if (in_array($fieldName, $fieldsOfInterest)) {
@@ -811,8 +801,7 @@ class Record
 
                     $collapsedRecord[$fieldName] += $value;
                 }
-            }
-            else {
+            } else {
                 if (in_array($fieldName, $fieldsOfInterest)) {
                     $collapsedRecord[$fieldName] = $value;
                 }
@@ -832,7 +821,7 @@ class Record
      *
      * Saves any fields marked as dirty to the REDCap project.
      */
-    public function save (): void
+    public function save(): void
     {
         // If we don't have a record id, fetch one
         if (!isset($this->recordId)) {
@@ -843,12 +832,12 @@ class Record
 
         // copy all the dirty fields into the array
         if ($this->projectUsesEvents()) {
-            foreach($this->dirtyFieldArray as $eventKey => $fields) {
+            foreach ($this->dirtyFieldArray as $eventKey => $fields) {
                 $eventRcd = array();
                 $eventRcd[$this->recordIdField] = $this->recordId; // always include the record id
                 $eventRcd[self::REDCAP_EVENT_NAME] = $eventKey;
 
-                foreach(array_keys($fields) as $fieldName) {
+                foreach (array_keys($fields) as $fieldName) {
                     $eventRcd[$fieldName] = $this->fieldArray[$eventKey][$fieldName];
                 }
 
@@ -859,12 +848,11 @@ class Record
                 // Creating a new record so just send the record id
                 $fieldRcds[] = array($this->recordIdField => $this->recordId);
             }
-        }
-        else {
+        } else {
             $fieldRcd = array();
             $fieldRcd[$this->recordIdField] = $this->recordId; // always include the record id
 
-            foreach(array_keys($this->dirtyFieldArray) as $fieldName) {
+            foreach (array_keys($this->dirtyFieldArray) as $fieldName) {
                 $fieldRcd[$fieldName] = $this->fieldArray[$fieldName];
             }
             $fieldRcds[] = $fieldRcd;
@@ -872,7 +860,7 @@ class Record
 
         $this->project->importRecords($fieldRcds);
 
-        $this->dirtyFieldArray = array();	// assume nothing is dirty
+        $this->dirtyFieldArray = array();    // assume nothing is dirty
     }
 
     /**
@@ -894,7 +882,8 @@ class Record
      * @return bool Returns true if the project uses the specified Field
      *      otherwise returns false.
      */
-    private function isValidField(string $field): bool {
+    private function isValidField(string $field): bool
+    {
         return isset($this->validFieldSet[$field]);
     }
 
@@ -910,7 +899,8 @@ class Record
      * @return bool Returns true if the project does not use events or the
      *      event specified is valid for the project. Otherwise returns false.
      */
-    private function isValidEvent(?string $event): bool {
+    private function isValidEvent(?string $event): bool
+    {
         return !$this->usesEvents || $event === null || isset($this->validEventSet[$event]);
     }
 
@@ -991,10 +981,9 @@ class Record
      */
     protected function validateEvent(?string $event, array $checkArray = null): void
     {
-        if (is_null($event) || !in_array($event, $this->getEvents()) ) {
+        if (is_null($event) || !in_array($event, $this->getEvents())) {
             throw new \InvalidArgumentException('A valid event must be specified for multi-event projects');
-        }
-        else {
+        } else {
             if (isset($checkArray) && !isset($checkArray[$event]) && false) { /* @phpstan-ignore booleanAnd.rightAlwaysFalse */
                 throw new \InvalidArgumentException('The event is not being tracked in this record');
             }
