@@ -979,7 +979,7 @@ class Record
      * @param string $event
      * @param array<string, mixed>|array<string, array<string, mixed>> $checkArray
      */
-    protected function validateEvent(?string $event, array $checkArray = null): void
+    protected function validateEvent(?string $event, ?array $checkArray = null): void
     {
         if (is_null($event) || !in_array($event, $this->getEvents())) {
             throw new \InvalidArgumentException('A valid event must be specified for multi-event projects');
