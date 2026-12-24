@@ -1,5 +1,5 @@
 <?php
-declare(strict_types = 1);
+declare(strict_types=1);
 namespace RainCity\REDCap;
 
 use IU\PHPCap\ErrorHandler;
@@ -13,8 +13,7 @@ class RedCapErrorHandler extends ErrorHandler
 {
     public function __construct(
         private LoggerInterface $logger
-    )
-    {
+    ) {
     }
 
     /**
@@ -22,32 +21,31 @@ class RedCapErrorHandler extends ErrorHandler
      *
      */
     public function throwException(
-				        $message,
-				        $code,
-				        $connectionErrorNumber = null,
-				        $httpStatusCode = null,
-				        $previousException = null
-				        ): void
-    {
+        $message,
+        $code,
+        $connectionErrorNumber = null,
+        $httpStatusCode = null,
+        $previousException = null
+    ): void {
         $this->logger->error(
             "PhpCap Error: {msg}\nError code: {errCode}\nConnection error number: {errNum}\nHttp Status code: {httpCode}\n",
-            array(
+            [
                 'msg' => $message,
                 'errCode' => $code,
                 'errNum' => $connectionErrorNumber,
                 'httpCode' => $httpStatusCode
-            )
+            ]
         );
         ob_start();
         $stackTrace = debug_backtrace(2, 11);
         array_shift($stackTrace);	// remove ourselves from the list
         array_walk($stackTrace, function ($a, $ndx) {
-        	echo sprintf(' #%d %s(%d): %s%s%s()', $ndx, $a['file'] ?? 'unknown', $a['line'] ?? 'unknwon', $a['class'] ?? '', $a['type'] ?? '', $a['function'] );
+            echo \sprintf(' #%d %s(%d): %s%s%s()', $ndx, $a['file'] ?? 'unknown', $a['line'] ?? 'unknwon', $a['class'] ?? '', $a['type'] ?? '', $a['function']);
         });
         $stack = ob_get_contents();
         ob_end_clean();
 
-        $this->logger->error("Stack trace:\n{trace}", array('trace' => $stack));
+        $this->logger->error("Stack trace:\n{trace}", ['trace' => $stack]);
 
         parent::throwException($message, $code, $connectionErrorNumber, $httpStatusCode, $previousException);
     }

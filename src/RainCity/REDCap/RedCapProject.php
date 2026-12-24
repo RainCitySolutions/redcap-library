@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace RainCity\REDCap;
 
+use IU\PHPCap\PhpCapException;
 use Psr\Log\LoggerInterface;
 use Psr\SimpleCache\CacheInterface;
 use Symfony\Component\Lock\LockFactory;
-use IU\PHPCap\PhpCapException;
 
 /**
  * Extension of \IU\PHPCap\RedCapProject
@@ -83,7 +83,7 @@ class RedCapProject extends \IU\PHPCap\RedCapProject
     public function setCacheTTL(?int $seconds): void
     {
         assert(
-            is_null($seconds) || 0 < $seconds,
+            null === $seconds || 0 < $seconds,
             'Number of seconds passed to setCacheTTL must be null or greater that 0'
         );
 
@@ -117,7 +117,7 @@ class RedCapProject extends \IU\PHPCap\RedCapProject
     {
         $result = null;
 
-        $cacheKey = sprintf('%s-%s-%s', $func, json_encode($args), $this->cacheKey);
+        $cacheKey = \sprintf('%s-%s-%s', $func, json_encode($args), $this->cacheKey);
 
         $lock = $this->lockFactory->createLock($cacheKey, 60.0);
 
@@ -129,10 +129,10 @@ class RedCapProject extends \IU\PHPCap\RedCapProject
                 if (!isset($result)) {
                     $scopeTimer = new \RCS\Logging\ScopeTimer(
                         $this->logger,
-                        'Time to call REDCap function ' . $func . '(): %s'
+                        "Time to call REDCap function $func(): %s"
                     );
 
-                    $result = call_user_func_array(parent::class . '::' . $func, $args);
+                    $result = \call_user_func_array(parent::class . '::' . $func, $args);
 
                     if (isset($result)) {
                         $this->cache->set($cacheKey, $result, $this->ttl);
@@ -158,8 +158,9 @@ class RedCapProject extends \IU\PHPCap\RedCapProject
         $result = null;
 
         try {
-            $result = $this->maybeCallParentFunction(__FUNCTION__, func_get_args());
+            $result = $this->maybeCallParentFunction(__FUNCTION__, \func_get_args());
         } catch (PhpCapException $exception) {
+            $this->logger->error('Error exporting REDCap version');
         }
 
         return $result;
@@ -178,13 +179,9 @@ class RedCapProject extends \IU\PHPCap\RedCapProject
         $result = null;
 
         try {
-            $result = $this->maybeCallParentFunction(__FUNCTION__, func_get_args());
+            $result = $this->maybeCallParentFunction(__FUNCTION__, \func_get_args());
         } catch (PhpCapException $exception) {
-            if ('php' == $format) {
-                $result = array();
-            } else {
-                $result = '{}';
-            }
+            $result = ('php' == $format) ? [] : '{}';
         }
 
         return $result;
@@ -204,13 +201,9 @@ class RedCapProject extends \IU\PHPCap\RedCapProject
         $result = null;
 
         try {
-            $result = $this->maybeCallParentFunction(__FUNCTION__, func_get_args());
+            $result = $this->maybeCallParentFunction(__FUNCTION__, \func_get_args());
         } catch (PhpCapException $exception) {
-            if ('php' == $format) {
-                $result = array();
-            } else {
-                $result = '{}';
-            }
+            $result = ('php' == $format) ? [] : '{}';
         }
 
         return $result;
@@ -226,12 +219,12 @@ class RedCapProject extends \IU\PHPCap\RedCapProject
      * {@inheritDoc}
      * @see \IU\PHPCap\RedCapProject::exportMetadata()
      */
-    public function exportMetadata($format = 'php', $fields = array(), $forms = array()): mixed
+    public function exportMetadata($format = 'php', $fields = [], $forms = []): mixed
     {
-        $result = array();
+        $result = [];
 
         try {
-            $result = $this->maybeCallParentFunction(__FUNCTION__, func_get_args());
+            $result = $this->maybeCallParentFunction(__FUNCTION__, \func_get_args());
         } catch (PhpCapException $exception) {
             /* Special case:
              * RedCapProject::getRecordIdFieldName() uses exportMetadata to
@@ -242,7 +235,7 @@ class RedCapProject extends \IU\PHPCap\RedCapProject
             $dbt = \debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2);
             $class = $dbt[1]['class'] ?? null;
             $caller = $dbt[1]['function'] ?? null;
-            if ('IU\\PHPCap\\RedCapProject' === $class && 'getRecordIdFieldName' === $caller) {
+            if (\IU\PHPCap\RedCapProject::class === $class && 'getRecordIdFieldName' === $caller) {
                 throw $exception;
             }
         }
@@ -279,6 +272,14 @@ class RedCapProject extends \IU\PHPCap\RedCapProject
                 $repeatInstance
             );
         } catch (PhpCapException $exception) {
+            $this->logger->error(
+                'Error exporting PDF for instrument for {rcd} / {inst}: {err}',
+                [
+                    'rcd' => $recordId,
+                    'inst' => $form,
+                    'err' => $exception->getMessage()
+                ]
+            );
         }
 
         return $result;
@@ -292,16 +293,12 @@ class RedCapProject extends \IU\PHPCap\RedCapProject
      */
     public function exportProjectInfo($format = 'php'): mixed
     {
-        $result = array();
+        $result = [];
 
         try {
-            $result = $this->maybeCallParentFunction(__FUNCTION__, func_get_args());
+            $result = $this->maybeCallParentFunction(__FUNCTION__, \func_get_args());
         } catch (PhpCapException $exception) {
-            if ('php' == $format) {
-                $result = array();
-            } else {
-                $result = '{}';
-            }
+            $result = ('php' == $format) ? [] : '{}';
         }
 
         return $result;
@@ -357,11 +354,7 @@ class RedCapProject extends \IU\PHPCap\RedCapProject
                 $decimalCharacter
             );
         } catch (PhpCapException $exception) {
-            if ('php' == $format) {
-                $result = array();
-            } else {
-                $result = '{}';
-            }
+            $result = ('php' == $format) ? [] : '{}';
         }
 
         return $result;
@@ -376,8 +369,16 @@ class RedCapProject extends \IU\PHPCap\RedCapProject
         $result = '';
 
         try {
-            $result = $this->maybeCallParentFunction(__FUNCTION__, func_get_args());
+            $result = $this->maybeCallParentFunction(__FUNCTION__, \func_get_args());
         } catch (PhpCapException $exception) {
+            $this->logger->error(
+                'Error fetching survey link for {rcd} / {inst}: {err}',
+                [
+                    'rcd' => $recordId,
+                    'inst' => $form,
+                    'err' => $exception->getMessage()
+                ]
+            );
         }
 
         return $result;
@@ -392,8 +393,16 @@ class RedCapProject extends \IU\PHPCap\RedCapProject
         $result = '';
 
         try {
-            $result = $this->maybeCallParentFunction(__FUNCTION__, func_get_args());
+            $result = $this->maybeCallParentFunction(__FUNCTION__, \func_get_args());
         } catch (PhpCapException $exception) {
+            $this->logger->error(
+                'Error fetching return code for {rcd} / {inst}: {err}',
+                [
+                    'rcd' => $recordId,
+                    'inst' => $form,
+                    'err' => $exception->getMessage()
+                ]
+            );
         }
 
         return $result;
@@ -408,8 +417,9 @@ class RedCapProject extends \IU\PHPCap\RedCapProject
         $result = '';
 
         try {
-            $result = $this->maybeCallParentFunction(__FUNCTION__, func_get_args());
+            $result = $this->maybeCallParentFunction(__FUNCTION__, \func_get_args());
         } catch (PhpCapException $exception) {
+            $this->logger->error('Error fetching RecordId field name');
         }
 
         return $result;
@@ -422,16 +432,12 @@ class RedCapProject extends \IU\PHPCap\RedCapProject
      */
     public function exportFieldNames($format = 'php', $field = null)
     {
-        $result = array();
+        $result = [];
 
         try {
-            $result = $this->maybeCallParentFunction(__FUNCTION__, func_get_args());
+            $result = $this->maybeCallParentFunction(__FUNCTION__, \func_get_args());
         } catch (PhpCapException $exception) {
-            if ('php' == $format) {
-                $result = array();
-            } else {
-                $result = '{}';
-            }
+            $result = ('php' == $format) ? [] : '{}';
         }
 
         return $result;
@@ -448,16 +454,12 @@ class RedCapProject extends \IU\PHPCap\RedCapProject
      */
     public function exportEvents($format = 'php', $arms = []): array|string
     {
-        $result = array();
+        $result = [];
 
         try {
-            $result = $this->maybeCallParentFunction(__FUNCTION__, func_get_args());
+            $result = $this->maybeCallParentFunction(__FUNCTION__, \func_get_args());
         } catch (PhpCapException $exception) {
-            if ('php' == $format) {
-                $result = array();
-            } else {
-                $result = '{}';
-            }
+            $result = ('php' == $format) ? [] : '{}';
         }
 
         return $result;
